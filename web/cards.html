@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Мои карты</title>
+</head>
+<body>
+    <h2>Ваши карты {{.User.FirstName}} {{.User.LastName}}</h2>
+
+    {{if .Cards}}
+        {{range .Cards}}
+            {{if $.Show}}
+                <p>Карта №{{.ID}}</p>
+                <p>Номер карты: {{.CardNumber}}</p>
+                <p>Бренд: {{.Brand}}</p>
+                <p>Годна до: {{.ExpiryMonth}}/{{.ExpiryYear}}</p>
+                <p>Баланс: {{.Balance}} ₽</p>
+                <a href="/cards">Скрыть данные</a>
+            {{else}}
+                <p>Карта №{{.ID}}</p>
+                <p>Номер карты: {{.CardNumberLast4}}</p>
+                <p>Бренд: {{.Brand}}</p>
+                <p>Годна до: {{.ExpiryMonth}}/{{.ExpiryYear}}</p>
+                <p>Баланс: {{.Balance}} ₽</p>
+                <a href="/cards?show=1">Показать данные</a>
+            {{end}}
+            <hr>
+        {{end}}
+    {{else}}
+        <p>У вас пока нет карт</p>
+    {{end}}
+
+    <h3>Выпустить новую карту</h3>
+    <form action="/cards" method="POST">
+        <input type="hidden" name="action" value="create">
+        <select name="brand" required>
+            <option value="">Выберите бренд</option>
+            <option value="Visa">Visa</option>
+            <option value="MasterCard">MasterCard</option>
+            <option value="МИР">МИР</option>
+        </select>
+        <button type="submit">Выпустить карту</button>
+    </form>
+
+    <h3>Перевод денег</h3>
+    {{if .Cards}}
+    <form action="/cards" method="POST">
+        <input type="hidden" name="action" value="transfer">
+        <select name="from_card" required>
+            <option value="">Выберите карту списания</option>
+            {{range .Cards}}
+                <option value="{{.CardNumber}}">
+                    {{.Brand}} {{.CardNumberLast4}} ({{.Balance}} ₽)
+                </option>
+            {{end}}
+        </select>
+        <input type="text" name="to_card" placeholder="Карта получателя" required>
+        <input type="number" name="amount" placeholder="Сумма" min="1" required>
+        <button type="submit">Перевести</button>
+    </form>
+    {{else}}
+        <p>Для перевода нужна хотя бы одна карта</p>
+    {{end}}
+
+    <h3>Выход</h3>
+    <form action="/cards" method="POST">
+        <input type="hidden" name="action" value="logout">
+        <button type="submit">Выйти</button>
+    </form>
+
+</body>
+</html>
