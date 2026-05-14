@@ -22,5 +22,5 @@ type UserCards struct {
 	CardBrand       string `db:"card_brand"`
 	ExpiryMonth     string `db:"expiry_month"`
 	ExpiryYear      string `db:"expiry_year"`
-	Balance         string `db:"balance"`
+	Balance         int    `db:"balance"`
 }
